@@ -36,6 +36,9 @@ button.del{flex:0 0 auto;background:none;border:1px solid #c33;color:#c33;border
 small.note{color:#8a938c;font-size:12px;display:block;margin-top:8px}
 footer{margin-top:20px;padding-top:12px;border-top:1px solid #ddd;font-size:12.5px;color:#6a716a}
 footer a{color:#2e7c38}
+.pr{margin-top:14px;padding:12px;border:1px dashed #b9c0b6;border-radius:8px;background:#fbfbf8}
+.pr .tag{display:inline-block;font-size:11px;font-weight:700;border:1px solid #888;border-radius:4px;padding:1px 6px;margin-bottom:6px;color:#555}
+.pr a{color:#2e7c38;font-weight:700}
 </style>
 </head>
 <body>
@@ -127,6 +130,7 @@ footer a{color:#2e7c38}
 <button class="go" onclick="kakeiAdd()">追加</button>
 <ul class="list" id="kakeiList"></ul>
 <div class="out" id="kakeiOut">収入と支出を入れてください</div>
+<div class="pr" data-pr="bank" hidden></div>
 <button class="reset" onclick="kakeiReset()">家計メモをリセット</button>
 </section>
 
@@ -140,6 +144,7 @@ footer a{color:#2e7c38}
 <button class="go" onclick="fixedAdd()">追加</button>
 <ul class="list" id="fixedList"></ul>
 <div class="out" id="fixedOut">固定費を入れてください</div>
+<div class="pr" data-pr="card" hidden></div>
 <button class="reset" onclick="fixedReset()">固定費をリセット</button>
 </section>
 
@@ -150,6 +155,7 @@ footer a{color:#2e7c38}
 <label>今ある額(円)</label><input id="saveNow" type="number" inputmode="numeric" placeholder="200000" oninput="saveCalc()">
 <label>毎月ためる額(円)</label><input id="saveMonth" type="number" inputmode="numeric" placeholder="30000" oninput="saveCalc()">
 <div class="out" id="saveOut">金額を入れると計算します</div>
+<div class="pr" data-pr="bank" hidden></div>
 </section>
 
 <section id="t9" style="display:none">
@@ -161,6 +167,7 @@ footer a{color:#2e7c38}
 <div><label>年数(年)</label><input id="loanY" type="number" step="0.5" placeholder="10" oninput="loanCalc()"></div>
 </div>
 <div class="out" id="loanOut">金額・金利・年数を入れると計算します（目安）</div>
+<div class="pr" data-pr="loan" hidden></div>
 </section>
 
 <section id="t10" style="display:none">
@@ -176,6 +183,7 @@ footer a{color:#2e7c38}
 </select>
 <label>ほかの控除(円・だいたいで可)</label><input id="furusatoOther" type="number" inputmode="numeric" placeholder="0" oninput="furusatoCalc()">
 <div class="out" id="furusatoOut">年収を入れると上限の目安が出ます</div>
+<div class="pr" data-pr="furusato" hidden></div>
 <small class="note">社会保険料は年収の約15%として計算しています。医療費控除や住宅ローン控除がある人は、実際の上限が下がることがあります。</small>
 </section>
 
@@ -308,6 +316,18 @@ function furusatoCalc(){const income=+$('furusatoIncome').value||0;
  $('furusatoOut').innerHTML=limit>2000?`上限の目安 <b>約 ${yen(limit)}</b><br><small class="note">この額までなら、自己負担2,000円で済む目安です。正確な額は自治体や税務署で確認してください</small>`:'この入力では、自己負担2,000円で済む枠は小さい目安です。正確な額は自治体や税務署で確認してください';}
 
 
+// アフィリエイトリンク置き場。提携が済んでリンクが取れたら、ここにURLと文を入れる。
+// 空のままなら画面には何も出ません。PR表示は自動で付きます。
+const AFFILIATE_LINKS={
+ bank:{url:'',text:'銀行口座を比べるときの入口'},
+ card:{url:'',text:'年会費や特典を比べるときの入口'},
+ loan:{url:'',text:'金利や返済額を比べるときの入口'},
+ furusato:{url:'',text:'返礼品を比べるときの入口'}
+};
+document.querySelectorAll('[data-pr]').forEach(el=>{
+ const a=AFFILIATE_LINKS[el.dataset.pr];
+ if(a&&a.url){el.hidden=false;el.innerHTML='<span class="tag">PR</span><br><a href="'+a.url+'" target="_blank" rel="nofollow sponsored noopener">'+a.text+'</a>';}
+});
 shopRender();foodRender();trashRender();denki();kakeiRender();fixedRender();saveCalc();loanCalc();furusatoCalc();
 </script>
 </body>
