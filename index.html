@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>まかせるAI LIFE TOOLS｜生活ラク道具箱</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#f7f7f4;color:#1a1d23;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:20px 14px 60px}
+header{border-bottom:3px solid #1a1d23;padding-bottom:14px;margin-bottom:14px}
+h1{font-size:24px}h1 span{color:#3ea24a}
+.sub{font-size:13px;color:#6a716a;margin-top:4px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+nav button{border:2px solid #1a1d23;background:#fff;border-radius:20px;padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer}
+nav button.on{background:#3ea24a;border-color:#3ea24a;color:#fff}
+section{background:#fff;border:2px solid #e2e5e0;border-radius:10px;padding:16px;margin-bottom:14px}
+h2{font-size:19px;margin-bottom:4px}
+p.hint{font-size:13px;color:#6a716a;margin-bottom:10px}
+label{display:block;font-size:13px;margin:8px 0 2px;font-weight:700}
+input,select{width:100%;padding:10px;font-size:16px;border:2px solid #cfd4cc;border-radius:8px;background:#fff}
+.row{display:flex;gap:8px}.row>div{flex:1}
+button.go{width:100%;margin-top:10px;padding:12px;font-size:16px;font-weight:700;background:#3ea24a;color:#fff;border:0;border-radius:8px;cursor:pointer}
+button.reset{margin-top:10px;padding:8px 12px;font-size:13px;background:#fff;border:1px solid #b9c0b6;border-radius:6px;color:#555;cursor:pointer}
+.out{margin-top:10px;padding:12px;background:#f0f7ef;border-radius:8px;font-size:17px}
+.out b{font-size:22px;color:#2e7c38}
+ul.list{list-style:none;margin-top:10px}
+ul.list li{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid #e8eae6;font-size:16px}
+ul.list li span:first-child{flex:1}
+ul.list li.done span:first-child{text-decoration:line-through;color:#9aa}
+ul.list li.warn{background:#fff4e0}
+ul.list li.bad{background:#ffe5e5}
+ul.list b{font-size:14px;white-space:nowrap}
+ul.list li input[type=checkbox]{width:20px;height:20px;flex:0 0 auto}
+button.del{flex:0 0 auto;background:none;border:1px solid #c33;color:#c33;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer}
+small.note{color:#8a938c;font-size:12px;display:block;margin-top:8px}
+footer{margin-top:20px;padding-top:12px;border-top:1px solid #ddd;font-size:12.5px;color:#6a716a}
+footer a{color:#2e7c38}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>まかせるAI <span>LIFE TOOLS</span></h1>
+<p class="sub">登録なしで使える、生活ラク道具箱。入力したデータはこの端末の中だけに保存され、外には出ません。</p></header>
+
+<nav>
+<button id="b1" class="on" onclick="show(1)">① 買い物メモ</button>
+<button id="b2" onclick="show(2)">② 割り勘</button>
+<button id="b3" onclick="show(3)">③ 賞味期限</button>
+<button id="b4" onclick="show(4)">④ 電気代の目安</button>
+<button id="b5" onclick="show(5)">⑤ ゴミ出し</button>
+</nav>
+
+<section id="t1">
+<h2>① 買い物メモと合計</h2>
+<p class="hint">品名・値段・個数を入れて追加。買ったらチェック。合計が自動で出ます。</p>
+<div class="row">
+<div><label>品名</label><input id="shopN" placeholder="牛乳"></div>
+<div style="max-width:110px"><label>値段(円)</label><input id="shopP" type="number" inputmode="numeric" placeholder="200"></div>
+<div style="max-width:80px"><label>個数</label><input id="shopQ" type="number" inputmode="numeric" value="1"></div>
+</div>
+<button class="go" onclick="shopAdd()">メモに追加</button>
+<ul class="list" id="shopList"></ul>
+<div class="out">全部あわせて <b id="shopAll">¥0</b> ／ 買った分 <span id="shopBuy">¥0</span> ／ のこり <span id="shopRest">¥0</span></div>
+<button class="reset" onclick="shopReset()">買い物メモをリセット</button>
+</section>
+
+<section id="t2" style="display:none">
+<h2>② 割り勘計算</h2>
+<p class="hint">合計金額と人数を入れるだけ。1人分と、余りの出たときの扱いが分かります。</p>
+<label>合計金額(円)</label><input id="wT" type="number" inputmode="numeric" placeholder="8650" oninput="wari()">
+<label>人数(人)</label><input id="wN" type="number" inputmode="numeric" placeholder="4" oninput="wari()">
+<div class="out" id="wOut">合計と人数を入れてください</div>
+</section>
+
+<section id="t3" style="display:none">
+<h2>③ 賞味期限メモ</h2>
+<p class="hint">品名と期限を入れると、近いものから順に並べます。期限切れは赤、3日以内は黄色。</p>
+<div class="row">
+<div><label>品名</label><input id="foodN" placeholder="ヨーグルト"></div>
+<div style="max-width:170px"><label>期限日</label><input id="foodD" type="date"></div>
+</div>
+<button class="go" onclick="foodAdd()">追加</button>
+<ul class="list" id="foodList"></ul>
+<button class="reset" onclick="foodReset()">賞味期限メモをリセット</button>
+</section>
+
+<section id="t4" style="display:none">
+<h2>④ 電気代の目安</h2>
+<p class="hint">使う電気(W)・1日の時間・日数・1kWhの単価を入れると計算します。<b>あくまで目安</b>です。単価は自分の契約に合わせて変えられます。</p>
+<div class="row">
+<div><label>使う電力(W)</label><input id="dW" type="number" inputmode="numeric" placeholder="1200" oninput="denki()"></div>
+<div><label>1日のはたらく時間</label><input id="dH" type="number" step="0.5" placeholder="3" oninput="denki()"></div>
+</div>
+<div class="row">
+<div><label>日数(日)</label><input id="dD" type="number" inputmode="numeric" placeholder="30" oninput="denki()"></div>
+<div><label>1kWhの単価(円)</label><input id="dU" type="number" step="0.1" value="31" oninput="denki()"></div>
+</div>
+<div class="out" id="dOut">数値を入れると計算します（目安）</div>
+</section>
+
+<section id="t5" style="display:none">
+<h2>⑤ ゴミ出し曜日メモ</h2>
+<p class="hint">ゴミの種類と曜日を保存すると、次に出す日が近い順に表示されます。</p>
+<div class="row">
+<div><label>ゴミの種類</label><input id="trN" placeholder="びん・かん"></div>
+<div style="max-width:150px"><label>曜日</label><select id="trD"><option value="0">日曜</option><option value="1">月曜</option><option value="2">火曜</option><option value="3">水曜</option><option value="4">木曜</option><option value="5">金曜</option><option value="6">土曜</option></select></div>
+</div>
+<button class="go" onclick="trashAdd()">追加</button>
+<ul class="list" id="trashList"></ul>
+<button class="reset" onclick="trashReset()">ゴミ出しメモをリセット</button>
+</section>
+
+<footer>
+データは端末内（ブラウザ）だけに保存されます。ネットワークへの送信・解析タグはありません。<br>
+姉妹サイト: <a href="https://gp20190917-beep.github.io/ai-times/">まかせるAI TIMES</a> ／ <a href="https://gp20190917-beep.github.io/ai-play/">まかせるAI PLAY</a> ／ <a href="https://gp20190917-beep.github.io/makaseru-ai-life/">まかせるAI生活</a>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function show(t){for(let i=1;i<=5;i++){$('t'+i).style.display=(i==t)?'':'none';$('b'+i).classList.toggle('on',i==t);}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+
+let shop=load('mlt_shop',[]);
+function shopRender(){let all=0,buy=0,rest=0;
+ $('shopList').innerHTML=shop.map((it,i)=>{const s=it.p*it.q;all+=s;if(it.d)buy+=s;else rest+=s;
+  return `<li class="${it.d?'done':''}"><input type="checkbox" ${it.d?'checked':''} onchange="shopDone(${i},this.checked)"><span>${it.n} ×${it.q}</span><span>¥${s.toLocaleString()}</span><button class="del" onclick="shopDel(${i})">消す</button></li>`}).join('');
+ $('shopAll').textContent='¥'+all.toLocaleString();$('shopBuy').textContent='¥'+buy.toLocaleString();$('shopRest').textContent='¥'+rest.toLocaleString();save('mlt_shop',shop);}
+function shopAdd(){const n=$('shopN').value.trim(),p=+$('shopP').value||0,q=+$('shopQ').value||1;
+ if(!n){alert('品名を入れてください');return}
+ shop.push({n,p,q,d:false});$('shopN').value='';$('shopP').value='';$('shopQ').value=1;shopRender();}
+function shopDone(i,v){shop[i].d=v;shopRender();}
+function shopDel(i){shop.splice(i,1);shopRender();}
+function shopReset(){if(confirm('買い物メモを全部消しますか？')){shop=[];shopRender();}}
+
+function wari(){const t=+$('wT').value||0,n=+$('wN').value||0;
+ if(n>0&&t>0){const per=Math.floor(t/n),am=t-per*n;
+  $('wOut').innerHTML=`1人あたり <b>¥${per.toLocaleString()}</b>`+(am>0?`<br><small class="note">あまった <b>¥${am.toLocaleString()}</b> は、だれか1人が多く出すか、品物を1つ引きましょう</small>`:'');}
+ else $('wOut').textContent='合計と人数を入れてください';}
+
+let food=load('mlt_food',[]);
+function foodRender(){food.sort((a,b)=>a.d<b.d?-1:1);
+ const td=new Date();td.setHours(0,0,0,0);
+ $('foodList').innerHTML=food.map((it,i)=>{
+  const d=new Date(it.d+'T00:00:00');const r=Math.round((d-td)/864e5);
+  let cls='',lab='';
+  if(r<0){cls='bad';lab='期限切れ（'+(-r)+'日 すぎ）'}
+  else if(r===0){cls='warn';lab='今日まで'}
+  else if(r<=3){cls='warn';lab='あと'+r+'日'}
+  else{lab='あと'+r+'日'}
+  return `<li class="${cls}"><span>${it.n}（${it.d}）</span><b>${lab}</b><button class="del" onclick="foodDel(${i})">消す</button></li>`}).join('');
+ save('mlt_food',food);}
+function foodAdd(){const n=$('foodN').value.trim(),d=$('foodD').value;
+ if(!n||!d){alert('品名と日付を入れてください');return}
+ food.push({n,d});$('foodN').value='';foodRender();}
+function foodDel(i){food.splice(i,1);foodRender();}
+function foodReset(){if(confirm('賞味期限メモを全部消しますか？')){food=[];foodRender();}}
+
+function denki(){const w=+$('dW').value||0,hh=+$('dH').value||0,dy=+$('dD').value||0,u=+$('dU').value||31;
+ if(w>0&&hh>0&&dy>0){const kwh=w*hh*dy/1000,yen=Math.round(kwh*u);
+  $('dOut').innerHTML=`こういうとおり: ${kwh.toFixed(1)} kWh ／ 電気代の<b>目安 約 ¥${yen.toLocaleString()}</b>`;}
+ else $('dOut').textContent='数値を入れると計算します（目安）';}
+
+const DOW=['日','月','火','水','木','金','土'];
+let trash=load('mlt_trash',[]);
+function trashRender(){const td=new Date().getDay();
+ trash.sort((a,b)=>((a.d-td+7)%7)-((b.d-td+7)%7));
+ $('trashList').innerHTML=trash.map((it,i)=>{
+  const r=(it.d-td+7)%7;const lab=r===0?'今日！':r+'日後（'+DOW[it.d]+'曜）';
+  return `<li><span>${it.n}</span><b>${lab}</b><button class="del" onclick="trashDel(${i})">消す</button></li>`}).join('');
+ save('mlt_trash',trash);}
+function trashAdd(){const n=$('trN').value.trim(),d=+$('trD').value;
+ if(!n){alert('ゴミの種類を入れてください');return}
+ trash.push({n,d});$('trN').value='';trashRender();}
+function trashDel(i){trash.splice(i,1);trashRender();}
+function trashReset(){if(confirm('ゴミ出しメモを全部消しますか？')){trash=[];trashRender();}}
+
+shopRender();foodRender();trashRender();denki();
+</script>
+</body>
+</html>
