@@ -49,6 +49,11 @@ footer a{color:#2e7c38}
 <button id="b3" onclick="show(3)">③ 賞味期限</button>
 <button id="b4" onclick="show(4)">④ 電気代の目安</button>
 <button id="b5" onclick="show(5)">⑤ ゴミ出し</button>
+<button id="b6" onclick="show(6)">⑥ 家計メモ</button>
+<button id="b7" onclick="show(7)">⑦ 固定費</button>
+<button id="b8" onclick="show(8)">⑧ 貯金目標</button>
+<button id="b9" onclick="show(9)">⑨ ローン返済</button>
+<button id="b10" onclick="show(10)">⑩ ふるさと納税</button>
 </nav>
 
 <section id="t1">
@@ -111,6 +116,69 @@ footer a{color:#2e7c38}
 <button class="reset" onclick="trashReset()">ゴミ出しメモをリセット</button>
 </section>
 
+<section id="t6" style="display:none">
+<h2>⑥ 家計メモ</h2>
+<p class="hint">今月の収入と支出を入れると、残りがいくらか出ます。入れた内容はこの端末の中だけに保存されます。</p>
+<div class="row">
+<div><label>名前</label><input id="kakeiN" placeholder="給料、食費など"></div>
+<div style="max-width:130px"><label>収入／支出</label><select id="kakeiT"><option value="in">収入</option><option value="out">支出</option></select></div>
+<div style="max-width:130px"><label>金額(円)</label><input id="kakeiA" type="number" inputmode="numeric" placeholder="300000"></div>
+</div>
+<button class="go" onclick="kakeiAdd()">追加</button>
+<ul class="list" id="kakeiList"></ul>
+<div class="out" id="kakeiOut">収入と支出を入れてください</div>
+<button class="reset" onclick="kakeiReset()">家計メモをリセット</button>
+</section>
+
+<section id="t7" style="display:none">
+<h2>⑦ 固定費チェック</h2>
+<p class="hint">家賃、スマホ、保険など、毎月かかるお金を並べると、月額と年額が出ます。</p>
+<div class="row">
+<div><label>名前</label><input id="fixedN" placeholder="スマホ代"></div>
+<div style="max-width:150px"><label>月額(円)</label><input id="fixedA" type="number" inputmode="numeric" placeholder="5000"></div>
+</div>
+<button class="go" onclick="fixedAdd()">追加</button>
+<ul class="list" id="fixedList"></ul>
+<div class="out" id="fixedOut">固定費を入れてください</div>
+<button class="reset" onclick="fixedReset()">固定費をリセット</button>
+</section>
+
+<section id="t8" style="display:none">
+<h2>⑧ 貯金目標</h2>
+<p class="hint">目標額、今ある額、毎月ためる額を入れると、あと何か月かかるか出ます。</p>
+<label>目標額(円)</label><input id="saveGoal" type="number" inputmode="numeric" placeholder="1000000" oninput="saveCalc()">
+<label>今ある額(円)</label><input id="saveNow" type="number" inputmode="numeric" placeholder="200000" oninput="saveCalc()">
+<label>毎月ためる額(円)</label><input id="saveMonth" type="number" inputmode="numeric" placeholder="30000" oninput="saveCalc()">
+<div class="out" id="saveOut">金額を入れると計算します</div>
+</section>
+
+<section id="t9" style="display:none">
+<h2>⑨ ローン返済の目安</h2>
+<p class="hint">借入額・金利・年数を入れると、月々の返済額の<b>目安</b>が出ます。手数料やボーナス払いは入れていません。実際の額は金融機関で確認してください。</p>
+<label>借入額(円)</label><input id="loanA" type="number" inputmode="numeric" placeholder="3000000" oninput="loanCalc()">
+<div class="row">
+<div><label>金利(年%)</label><input id="loanR" type="number" step="0.01" placeholder="2.5" oninput="loanCalc()"></div>
+<div><label>年数(年)</label><input id="loanY" type="number" step="0.5" placeholder="10" oninput="loanCalc()"></div>
+</div>
+<div class="out" id="loanOut">金額・金利・年数を入れると計算します（目安）</div>
+</section>
+
+<section id="t10" style="display:none">
+<h2>⑩ ふるさと納税の目安</h2>
+<p class="hint">年収などから、自己負担2,000円で済む上限の<b>目安</b>を出します。あくまで目安です。正確な額は、自治体や税務署、源泉徴収票で確認してください。</p>
+<label>年収(円)</label><input id="furusatoIncome" type="number" inputmode="numeric" placeholder="5000000" oninput="furusatoCalc()">
+<label>家族の形</label>
+<select id="furusatoFamily" onchange="furusatoCalc()">
+<option value="0">独身、または共働き</option>
+<option value="380000">配偶者を扶養している</option>
+<option value="760000">配偶者と子ども1人を扶養している</option>
+<option value="1140000">配偶者と子ども2人を扶養している</option>
+</select>
+<label>ほかの控除(円・だいたいで可)</label><input id="furusatoOther" type="number" inputmode="numeric" placeholder="0" oninput="furusatoCalc()">
+<div class="out" id="furusatoOut">年収を入れると上限の目安が出ます</div>
+<small class="note">社会保険料は年収の約15%として計算しています。医療費控除や住宅ローン控除がある人は、実際の上限が下がることがあります。</small>
+</section>
+
 <footer>
 データは端末内（ブラウザ）だけに保存されます。ネットワークへの送信・解析タグはありません。<br>
 姉妹サイト: <a href="https://gp20190917-beep.github.io/ai-times/">まかせるAI TIMES</a> ／ <a href="https://gp20190917-beep.github.io/ai-play/">まかせるAI PLAY</a> ／ <a href="https://gp20190917-beep.github.io/makaseru-ai-life/">まかせるAI生活</a>
@@ -118,7 +186,7 @@ footer a{color:#2e7c38}
 </div>
 <script>
 const $=id=>document.getElementById(id);
-function show(t){for(let i=1;i<=5;i++){$('t'+i).style.display=(i==t)?'':'none';$('b'+i).classList.toggle('on',i==t);}}
+function show(t){for(let i=1;i<=10;i++){$('t'+i).style.display=(i==t)?'':'none';$('b'+i).classList.toggle('on',i==t);}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 
@@ -176,7 +244,71 @@ function trashAdd(){const n=$('trN').value.trim(),d=+$('trD').value;
 function trashDel(i){trash.splice(i,1);trashRender();}
 function trashReset(){if(confirm('ゴミ出しメモを全部消しますか？')){trash=[];trashRender();}}
 
-shopRender();foodRender();trashRender();denki();
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function yen(v){return '¥'+Math.round(v).toLocaleString();}
+
+let kakei=load('mlt_kakei',[]);
+function kakeiRender(){let inc=0,out=0;
+ $('kakeiList').innerHTML=kakei.map((it,i)=>{if(it.t==='in')inc+=it.a;else out+=it.a;
+  return `<li><span>${esc(it.n)}（${it.t==='in'?'収入':'支出'}）</span><span>${yen(it.a)}</span><button class="del" onclick="kakeiDel(${i})">消す</button></li>`}).join('');
+ const left=inc-out;
+ $('kakeiOut').innerHTML=kakei.length?`収入 ${yen(inc)} ／ 支出 ${yen(out)}<br>今月の残り <b>${yen(left)}</b>`:'収入と支出を入れてください';
+ save('mlt_kakei',kakei);}
+function kakeiAdd(){const n=$('kakeiN').value.trim(),t=$('kakeiT').value,a=+$('kakeiA').value||0;
+ if(!n||a<=0){alert('名前と金額を入れてください');return}
+ kakei.push({n,t,a});$('kakeiN').value='';$('kakeiA').value='';kakeiRender();}
+function kakeiDel(i){kakei.splice(i,1);kakeiRender();}
+function kakeiReset(){if(confirm('家計メモを全部消しますか？')){kakei=[];kakeiRender();}}
+
+let fixed=load('mlt_fixed',[]);
+function fixedRender(){const total=fixed.reduce((s,it)=>s+it.a,0);
+ $('fixedList').innerHTML=fixed.map((it,i)=>`<li><span>${esc(it.n)}</span><span>月 ${yen(it.a)}</span><button class="del" onclick="fixedDel(${i})">消す</button></li>`).join('');
+ $('fixedOut').innerHTML=fixed.length?`毎月あわせて <b>${yen(total)}</b><br>1年では <b>${yen(total*12)}</b>`:'固定費を入れてください';
+ save('mlt_fixed',fixed);}
+function fixedAdd(){const n=$('fixedN').value.trim(),a=+$('fixedA').value||0;
+ if(!n||a<=0){alert('名前と月額を入れてください');return}
+ fixed.push({n,a});$('fixedN').value='';$('fixedA').value='';fixedRender();}
+function fixedDel(i){fixed.splice(i,1);fixedRender();}
+function fixedReset(){if(confirm('固定費を全部消しますか？')){fixed=[];fixedRender();}}
+
+function saveCalc(){const goal=+$('saveGoal').value||0,now=+$('saveNow').value||0,month=+$('saveMonth').value||0;
+ if(goal<=0){$('saveOut').textContent='金額を入れると計算します';return}
+ const rest=Math.max(0,goal-now);
+ if(rest===0){$('saveOut').innerHTML='もう目標額に届いています';return}
+ if(month<=0){$('saveOut').textContent='毎月ためる額を入れてください';return}
+ const months=Math.ceil(rest/month),years=Math.floor(months/12),m=months%12;
+ const d=new Date();d.setMonth(d.getMonth()+months);
+ $('saveOut').innerHTML=`あと <b>${yen(rest)}</b>、<b>${months}か月</b>${years?`（${years}年${m}か月）`:''}かかります<br><small class="note">${d.getFullYear()}年${d.getMonth()+1}月ごろに届く計算です</small>`;}
+
+function loanCalc(){const a=+$('loanA').value||0,rate=+$('loanR').value||0,years=+$('loanY').value||0;
+ if(a<=0||years<=0){$('loanOut').textContent='金額・金利・年数を入れると計算します（目安）';return}
+ const n=Math.round(years*12),r=rate/100/12;
+ const pay=r===0?a/n:a*r/(1-Math.pow(1+r,-n));
+ const total=pay*n;
+ $('loanOut').innerHTML=`月々の返済額の目安 <b>${yen(pay)}</b><br><small class="note">返す総額の目安 ${yen(total)} ／ 利息の目安 ${yen(total-a)}（${n}回払い）</small>`;}
+
+function furusatoCalc(){const income=+$('furusatoIncome').value||0;
+ if(income<=0){$('furusatoOut').textContent='年収を入れると上限の目安が出ます';return}
+ let salaryDeduction;
+ if(income<=1625000)salaryDeduction=550000;
+ else if(income<=1800000)salaryDeduction=income*0.4-100000;
+ else if(income<=3600000)salaryDeduction=income*0.3+80000;
+ else if(income<=6600000)salaryDeduction=income*0.2+440000;
+ else if(income<=8500000)salaryDeduction=income*0.1+1100000;
+ else salaryDeduction=1950000;
+ const family=+$('furusatoFamily').value||0,other=+$('furusatoOther').value||0;
+ const social=income*0.15;
+ const taxable=Math.max(0,income-salaryDeduction-480000-family-other-social);
+ const residentLevy=Math.max(0,taxable*0.10-2500);
+ let taxRate=0.05;
+ if(taxable>40000000)taxRate=0.45;else if(taxable>18000000)taxRate=0.40;
+ else if(taxable>9000000)taxRate=0.33;else if(taxable>6950000)taxRate=0.23;
+ else if(taxable>3300000)taxRate=0.20;else if(taxable>1950000)taxRate=0.10;
+ const limit=residentLevy>0?Math.floor(residentLevy*0.20/(0.90-taxRate*1.021))+2000:0;
+ $('furusatoOut').innerHTML=limit>2000?`上限の目安 <b>約 ${yen(limit)}</b><br><small class="note">この額までなら、自己負担2,000円で済む目安です。正確な額は自治体や税務署で確認してください</small>`:'この入力では、自己負担2,000円で済む枠は小さい目安です。正確な額は自治体や税務署で確認してください';}
+
+
+shopRender();foodRender();trashRender();denki();kakeiRender();fixedRender();saveCalc();loanCalc();furusatoCalc();
 </script>
 </body>
 </html>
