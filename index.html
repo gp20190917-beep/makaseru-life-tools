@@ -196,7 +196,7 @@ table.pfc td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 
 <section id="t11" style="display:none">
 <h2>⑪ PFCバランスと食べ物の量</h2>
-<p class="hint">身長と体重を入れると、1日に必要なカロリーの目安と、たんぱく質（P）・脂質（F）・炭水化物（C）の量、それに合う食べ物の量が出ます。</p>
+<p class="hint">身長と体重を入れると、1日に必要なカロリーの目安と、たんぱく質（P）・脂質（F）・炭水化物（C）の量、それに合う食べ物の量が出ます。ダイエットの目安にも使えます（目的で「ゆっくり減らす」を選んでください）。</p>
 <div class="row">
 <div><label>身長(cm)</label><input id="pfcH" type="number" inputmode="decimal" step="0.1" placeholder="170" oninput="pfcCalc()"></div>
 <div><label>体重(kg)</label><input id="pfcW" type="number" inputmode="decimal" step="0.1" placeholder="70" oninput="pfcCalc()"></div>
@@ -211,7 +211,7 @@ table.pfc td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 <div><label>目的</label>
 <select id="pfcGoal" onchange="pfcCalc()">
 <option value="0" selected>今の体重を保つ</option>
-<option value="-300">ゆっくり減らす</option>
+<option value="-300">ゆっくり減らす（ダイエットの目安）</option>
 <option value="300">増やす</option>
 </select></div>
 </div>
@@ -377,7 +377,7 @@ function pfcCalc(){
   `<div class="pfcbar"><div style="background:#c0392b;width:${r[0]}%">P ${r[0]}%</div><div style="background:#e67e22;width:${r[1]}%">F ${r[1]}%</div><div style="background:#2e7c38;width:${r[2]}%">C ${r[2]}%</div></div>`+
   `たんぱく質 <b>${Math.round(pG)}g</b> ／ 脂質 <b>${Math.round(fG)}g</b> ／ 炭水化物 <b>${Math.round(cG)}g</b>`+
   `<table class="pfc"><tr><th colspan="2">1日の食べ物の組み立て例（合計 約${totalKcal.toLocaleString()}kcal）</th></tr>`+
-  `<tr><td>ごはん（炊いたもの）</td><td>約 ${rice}g</td></tr>`+
+  `<tr><td>ごはん（炊いたもの）</td><td>約 ${rice}g（茶碗約${(rice/150).toFixed(1)}杯）</td></tr>`+
   `<tr><td>鶏むね肉・魚などの主菜</td><td>約 ${main}g</td></tr>`+
   `<tr><td>卵</td><td>1個</td></tr>`+
   `<tr><td>納豆</td><td>1パック（45g）</td></tr>`+
@@ -386,7 +386,9 @@ function pfcCalc(){
   `<tr><td>野菜</td><td>350g</td></tr>`+
   `<tr><td>果物</td><td>150g</td></tr>`+
   `<tr><td>調理油・ナッツなどで取る脂質</td><td>${oilText}</td></tr></table>`+
-  `<small class="note">1食に分けると、ごはん約${Math.round(rice/3/10)*10}g・主菜約${Math.round(main/3/10)*10}g・野菜約120gが目安です。<br>`+
+  `<small class="note">茶碗1杯は約150gです（小盛り約100g、大盛り約200g）。<br>`+
+  `1食に分けると、ごはん約${Math.round(rice/3/10)*10}g（茶碗約${(rice/3/150).toFixed(1)}杯）・主菜約${Math.round(main/3/10)*10}g・野菜約120gが目安です。<br>`+
+  (goal<0?`ダイエットの目安: 今の体重を保つ場合（約${Math.round(std*act/10)*10}kcal）より1日約300kcal少なめです。計算上は月約1.2kg減るペースです（脂肪1kgは約7,200kcal）。減り方は体重の週0.5%前後までを目安にして、たんぱく質は落とさず、体重は1日ごとの上下ではなく2週間の平均で見てください。<br>`:`ダイエットの目安: 目的で「ゆっくり減らす」を選ぶと、保つ場合より1日約300kcal少なめの量が出ます。計算上は月約1.2kg減るペースです。<br>`)+
   `主食を替えるなら、ごはん150g ≒ 食パン2枚（120g）／ ゆでうどん約260g ／ ゆでそば約215g ／ オートミール約80g。<br>`+
   `主菜を替えるなら、鶏むね肉100g ≒ 鮭約100g ／ さば約110g ／ 豚ロース約115g ／ 木綿豆腐約300g。魚や豚肉は脂が多いので、その分、調理油を減らしてください。${mainNote}</small>`;
 }
