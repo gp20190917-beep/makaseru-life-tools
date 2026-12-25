@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>まかせるAI LIFE TOOLS｜生活ラク道具箱</title>
+<meta name="description" content="登録なしで使える生活の道具箱。買い物メモ、割り勘、家計、固定費、ふるさと納税の目安、身長と体重からPFCバランスと1日の食べ物の量を出す計算など。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#f7f7f4;color:#1a1d23;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
@@ -39,6 +40,11 @@ footer a{color:#2e7c38}
 .pr{margin-top:14px;padding:12px;border:1px dashed #b9c0b6;border-radius:8px;background:#fbfbf8}
 .pr .tag{display:inline-block;font-size:11px;font-weight:700;border:1px solid #888;border-radius:4px;padding:1px 6px;margin-bottom:6px;color:#555}
 .pr a{color:#2e7c38;font-weight:700}
+.pfcbar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:8px 0;font-size:12px;font-weight:700;color:#fff}
+.pfcbar div{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap}
+table.pfc{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+table.pfc th,table.pfc td{border-bottom:1px solid #e8eae6;padding:7px 4px;text-align:left;vertical-align:top}
+table.pfc td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -57,6 +63,7 @@ footer a{color:#2e7c38}
 <button id="b8" onclick="show(8)">⑧ 貯金目標</button>
 <button id="b9" onclick="show(9)">⑨ ローン返済</button>
 <button id="b10" onclick="show(10)">⑩ ふるさと納税</button>
+<button id="b11" onclick="show(11)">⑪ PFCと食べ物の量</button>
 </nav>
 
 <section id="t1">
@@ -187,6 +194,37 @@ footer a{color:#2e7c38}
 <small class="note">社会保険料は年収の約15%として計算しています。医療費控除や住宅ローン控除がある人は、実際の上限が下がることがあります。</small>
 </section>
 
+<section id="t11" style="display:none">
+<h2>⑪ PFCバランスと食べ物の量</h2>
+<p class="hint">身長と体重を入れると、1日に必要なカロリーの目安と、たんぱく質（P）・脂質（F）・炭水化物（C）の量、それに合う食べ物の量が出ます。</p>
+<div class="row">
+<div><label>身長(cm)</label><input id="pfcH" type="number" inputmode="decimal" step="0.1" placeholder="170" oninput="pfcCalc()"></div>
+<div><label>体重(kg)</label><input id="pfcW" type="number" inputmode="decimal" step="0.1" placeholder="70" oninput="pfcCalc()"></div>
+</div>
+<div class="row">
+<div><label>ふだんの動き</label>
+<select id="pfcAct" onchange="pfcCalc()">
+<option value="27.5">少なめ（座る仕事が中心）</option>
+<option value="32.5" selected>ふつう（歩く・家事をする）</option>
+<option value="37.5">多め（体を使う仕事・運動）</option>
+</select></div>
+<div><label>目的</label>
+<select id="pfcGoal" onchange="pfcCalc()">
+<option value="0" selected>今の体重を保つ</option>
+<option value="-300">ゆっくり減らす</option>
+<option value="300">増やす</option>
+</select></div>
+</div>
+<label>バランスの選び方</label>
+<select id="pfcRatio" onchange="pfcCalc()">
+<option value="20,25,55" selected>ふつう（P20%・F25%・C55%）</option>
+<option value="30,25,45">たんぱく質を多め（P30%・F25%・C45%）</option>
+<option value="15,25,60">炭水化物を多め（P15%・F25%・C60%）</option>
+</select>
+<div class="out" id="pfcOut">身長と体重を入れてください</div>
+<small class="note">カロリーは、身長から出した標準体重（BMI 22）に、動きの量を掛けて出しています。年齢や筋肉の量で変わるので、あくまで目安です。病気で食事の指示を受けている人、妊娠中の人、薬を飲んでいる人は、医師や管理栄養士に確認してください。</small>
+</section>
+
 <footer>
 データは端末内（ブラウザ）だけに保存されます。ネットワークへの送信・解析タグはありません。<br>
 姉妹サイト: <a href="https://gp20190917-beep.github.io/ai-times/">まかせるAI TIMES</a> ／ <a href="https://gp20190917-beep.github.io/ai-play/">まかせるAI PLAY</a> ／ <a href="https://gp20190917-beep.github.io/makaseru-ai-life/">まかせるAI生活</a>
@@ -194,7 +232,7 @@ footer a{color:#2e7c38}
 </div>
 <script>
 const $=id=>document.getElementById(id);
-function show(t){for(let i=1;i<=10;i++){$('t'+i).style.display=(i==t)?'':'none';$('b'+i).classList.toggle('on',i==t);}}
+function show(t){for(let i=1;i<=11;i++){$('t'+i).style.display=(i==t)?'':'none';$('b'+i).classList.toggle('on',i==t);}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 
@@ -316,6 +354,43 @@ function furusatoCalc(){const income=+$('furusatoIncome').value||0;
  $('furusatoOut').innerHTML=limit>2000?`上限の目安 <b>約 ${yen(limit)}</b><br><small class="note">この額までなら、自己負担2,000円で済む目安です。正確な額は自治体や税務署で確認してください</small>`:'この入力では、自己負担2,000円で済む枠は小さい目安です。正確な額は自治体や税務署で確認してください';}
 
 
+function pfcCalc(){
+ const h=+$('pfcH').value||0,w=+$('pfcW').value||0;
+ save('mlt_pfc',{h:$('pfcH').value,w:$('pfcW').value,act:$('pfcAct').value,goal:$('pfcGoal').value,ratio:$('pfcRatio').value});
+ if(h<100||h>220||w<30||w>200){$('pfcOut').textContent='身長と体重を入れてください';return}
+ const hm=h/100,bmi=w/(hm*hm),std=22*hm*hm;
+ const act=+$('pfcAct').value,goal=+$('pfcGoal').value;
+ const kcal=Math.max(1400,Math.round((std*act+goal)/10)*10);
+ const r=$('pfcRatio').value.split(',').map(Number);
+ const pG=kcal*r[0]/100/4,fG=kcal*r[1]/100/9,cG=kcal*r[2]/100/4;
+ // 先に決める分（1日）: 卵1個・納豆1パック・牛乳200ml・木綿豆腐150g・野菜350g・果物150g
+ const fixed={p:35.0,f:24.6,c:57.2,kcal:593};
+ const main=Math.max(0,Math.round((pG-fixed.p)/0.22/10)*10); // 鶏むね肉・魚など（たんぱく質 約22g/100g）
+ const rice=Math.max(0,Math.round((cG-fixed.c)/0.371/10)*10); // 炊いたごはん（炭水化物 約37g/100g）
+ const oil=Math.round(fG-fixed.f-main*0.019-rice*0.003); // 残りの脂質
+ const totalKcal=Math.round(fixed.kcal+main*1.05+rice*1.56+Math.max(0,oil)*9);
+ const oilText=oil>2?`約 ${oil}g（油なら大さじ約${(oil/12).toFixed(1)}杯分）`:'控えめに（ほかの食べ物で足りています）';
+ const mainNote=main>450?'<br>主菜の量が多い計算です。全部を肉や魚にせず、ギリシャヨーグルト、カッテージチーズ、プロテインなどに分けてください。':(main<150?'<br>主菜は少なめの計算です。卵・納豆・豆腐でたんぱく質を取れているので、主菜は昼と夜を中心にして大丈夫です。':'');
+ $('pfcOut').innerHTML=
+  `BMI <b>${bmi.toFixed(1)}</b> ／ 標準体重 <b>${std.toFixed(1)}kg</b><br>`+
+  `1日のカロリーの目安 <b>約 ${kcal.toLocaleString()}kcal</b>`+
+  `<div class="pfcbar"><div style="background:#c0392b;width:${r[0]}%">P ${r[0]}%</div><div style="background:#e67e22;width:${r[1]}%">F ${r[1]}%</div><div style="background:#2e7c38;width:${r[2]}%">C ${r[2]}%</div></div>`+
+  `たんぱく質 <b>${Math.round(pG)}g</b> ／ 脂質 <b>${Math.round(fG)}g</b> ／ 炭水化物 <b>${Math.round(cG)}g</b>`+
+  `<table class="pfc"><tr><th colspan="2">1日の食べ物の組み立て例（合計 約${totalKcal.toLocaleString()}kcal）</th></tr>`+
+  `<tr><td>ごはん（炊いたもの）</td><td>約 ${rice}g</td></tr>`+
+  `<tr><td>鶏むね肉・魚などの主菜</td><td>約 ${main}g</td></tr>`+
+  `<tr><td>卵</td><td>1個</td></tr>`+
+  `<tr><td>納豆</td><td>1パック（45g）</td></tr>`+
+  `<tr><td>木綿豆腐</td><td>150g（約半丁）</td></tr>`+
+  `<tr><td>牛乳（ヨーグルトでも可）</td><td>200ml</td></tr>`+
+  `<tr><td>野菜</td><td>350g</td></tr>`+
+  `<tr><td>果物</td><td>150g</td></tr>`+
+  `<tr><td>調理油・ナッツなどで取る脂質</td><td>${oilText}</td></tr></table>`+
+  `<small class="note">1食に分けると、ごはん約${Math.round(rice/3/10)*10}g・主菜約${Math.round(main/3/10)*10}g・野菜約120gが目安です。<br>`+
+  `主食を替えるなら、ごはん150g ≒ 食パン2枚（120g）／ ゆでうどん約260g ／ ゆでそば約215g ／ オートミール約80g。<br>`+
+  `主菜を替えるなら、鶏むね肉100g ≒ 鮭約100g ／ さば約110g ／ 豚ロース約115g ／ 木綿豆腐約300g。魚や豚肉は脂が多いので、その分、調理油を減らしてください。${mainNote}</small>`;
+}
+
 // アフィリエイトリンク置き場。提携が済んでリンクが取れたら、ここにURLと文を入れる。
 // 空のままなら画面には何も出ません。PR表示は自動で付きます。
 const AFFILIATE_LINKS={
@@ -329,6 +404,7 @@ document.querySelectorAll('[data-pr]').forEach(el=>{
  if(a&&a.url){el.hidden=false;el.innerHTML='<span class="tag">PR</span><br><a href="'+a.url+'" target="_blank" rel="nofollow sponsored noopener">'+a.text+'</a>';}
 });
 shopRender();foodRender();trashRender();denki();kakeiRender();fixedRender();saveCalc();loanCalc();furusatoCalc();
+(function(){const s=load('mlt_pfc',null);if(s){$('pfcH').value=s.h||'';$('pfcW').value=s.w||'';if(s.act)$('pfcAct').value=s.act;if(s.goal!=null)$('pfcGoal').value=s.goal;if(s.ratio)$('pfcRatio').value=s.ratio;}pfcCalc();})();
 </script>
 </body>
 </html>
